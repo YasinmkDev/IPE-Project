@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
-import { doc, onSnapshot, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "firebase/firestore";
+import { doc, onSnapshot, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -11,16 +12,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Smartphone, Globe, Shield, Activity, ArrowLeft, Copy, Globe2, Trash2, ShieldAlert, CheckCircle2, Wand2 } from "lucide-react";
+import { Smartphone, Shield, Activity, ArrowLeft, Copy, Globe2, Trash2, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { generateChildProfilePolicy } from "@/ai/flows/child-profile-policy-generator-flow";
 
 export default function ChildDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [child, setChild] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [newWebsite, setNewWebsite] = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -84,25 +83,6 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
     }
   };
 
-  const generateAiPolicy = async () => {
-    if (!child?.ageGroup) return;
-    setAiLoading(true);
-    try {
-      const result = await generateChildProfilePolicy({ ageGroup: child.ageGroup as any });
-      // In a real app, we might show these as suggestions first.
-      // Here, we just toast the top recommendation categories as a demonstration.
-      const categories = result.recommendations.map(r => r.category).join(", ");
-      toast({ 
-        title: "AI Policy Recommendations", 
-        description: `Suggested categories for ${child.ageGroup} year olds: ${categories}` 
-      });
-    } catch (e: any) {
-      toast({ variant: "destructive", title: "AI Error", description: "Failed to generate recommendations." });
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
   if (loading) return <div>Loading...</div>;
   if (!child) return <div>Profile not found.</div>;
 
@@ -120,10 +100,6 @@ export default function ChildDetailPage({ params }: { params: Promise<{ id: stri
           </p>
         </div>
         <div className="ml-auto flex gap-2">
-           <Button variant="secondary" size="sm" className="flex items-center gap-2" onClick={generateAiPolicy} disabled={aiLoading}>
-            <Wand2 className="h-4 w-4" />
-            {aiLoading ? "Thinking..." : "AI Suggestion"}
-           </Button>
            {child.linkedAt ? (
              <Badge className="bg-green-100 text-green-700 hover:bg-green-100 flex items-center gap-1">
                <CheckCircle2 className="h-3 w-3" /> Linked
